@@ -1,45 +1,35 @@
 # ZBFancyTableView
 
-[![CI Status](https://img.shields.io/travis/373379320@qq.com/ZBFancyTableView.svg?style=flat)](https://travis-ci.org/373379320@qq.com/ZBFancyTableView)
-[![Version](https://img.shields.io/cocoapods/v/ZBFancyTableView.svg?style=flat)](https://cocoapods.org/pods/ZBFancyTableView)
-[![License](https://img.shields.io/cocoapods/l/ZBFancyTableView.svg?style=flat)](https://cocoapods.org/pods/ZBFancyTableView)
-[![Platform](https://img.shields.io/cocoapods/p/ZBFancyTableView.svg?style=flat)](https://cocoapods.org/pods/ZBFancyTableView)
+用 Objective-C 链式 API 构建 UITableView，支持分区、Cell 复用、行高和事件回调。自 1.0.2 起仅通过 Swift Package Manager 分发，无第三方依赖。
 
-## Example
+## 运行示例
 
-To run the example project, clone the repo, and run `pod install` from the Example directory first.
+直接用 Xcode 15 或更高版本打开 [Example/ZBFancyTableView.xcodeproj](Example/ZBFancyTableView.xcodeproj)，选择 **ZBFancyTableView-Example** 和 iOS 模拟器。按 ⌘R 运行，点击列表行查看对应 API 的说明。按 ⌘U 运行测试。
 
-## Installation
+示例通过相对路径 `..` 引用仓库根目录的本地包，请保留完整目录结构。示例应用支持 iOS 15 及以上，测试使用 iOS 17 及以上。库本身支持 iOS 12 及以上，使用 Swift tools 5.7。
 
-### Swift Package Manager
+## Swift Package Manager 接入
 
-SPM 支持 iOS 12 及以上，使用 Swift tools 5.7，无第三方依赖。
+在 Xcode 的 **File → Add Package Dependencies…** 中输入
+`https://github.com/k373379320/ZBFancyTableView.git`，选择包含 `Package.swift` 的版本或分支，将 `ZBFancyTableView` 产品添加到应用 target。本地开发可选择 **Add Local…** 并选中仓库根目录。
 
-在 Xcode 中选择 **File → Add Package Dependencies…**，输入仓库地址
-`https://github.com/k373379320/ZBFancyTableView.git`，选择包含 `Package.swift`
-的分支或版本，将 `ZBFancyTableView` 添加到应用 target。
-本地开发可选择 **Add Local…**，选中仓库根目录。
+Swift 中使用 `import ZBFancyTableView`。Objective-C 中可按以下方式注册和配置一行。静态链接时，在应用 target 的 **Other Linker Flags** 中保留 `$(inherited)` 并添加 `-ObjC`，确保加载分类。
 
-Swift 中使用 `import ZBFancyTableView`，Objective-C 中使用
-`@import ZBFancyTableView;`。如果静态链接时找不到 `UITableView` 的
-`zb_` 分类方法，请在应用 target 的 **Other Linker Flags** 中添加 `-ObjC`。
+```objc
+@import ZBFancyTableView;
 
-### CocoaPods
-
-ZBFancyTableView is available through [CocoaPods](https://cocoapods.org). To install
-it, simply add the following line to your Podfile:
-
-```ruby
-pod 'ZBFancyTableView'
+[tableView zb_configTableView:^(ZBTableViewProtoFactory *config) {
+    config.cell(@"topic").cls(NSStringFromClass(ZBExampleCell.class));
+}];
+[tableView zb_setup:^(ZBTableViewMaker *maker) {
+    maker.section(@"topics");
+    maker.row(@"topic").model(@"注册可复用的 Cell").height(60);
+}];
 ```
 
-```ruby
-pod 'ZBFancyTableView', :git => 'https://github.com/k373379320/ZBFancyTableView', :branch => 'master'
-```
+示例中的 [ZBExampleCell](Example/ZBFancyTableView/ZBExampleCell.m) 实现了 `loadData:`，使用时替换成自己的 Cell 类。
 
 ## 使用约定
-
-当前源码通过 CocoaPods 或 SPM 接入均无第三方依赖。
 
 - `zb_appendSection:block:` 自动创建指定分区，直接在 block 中调用 `maker.row(...)`。同名分区已存在时仅追加行。`zb_appendRowsForSection:block:` 只操作已有分区。追加后由调用方刷新表格或执行批量更新。
 - 默认使用实例方法 `- (void)loadData:(id)model` 配置复用的 Cell。方法缺失或签名不匹配时跳过调用，仍执行已设置的 `configureBlock`。
