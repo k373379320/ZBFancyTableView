@@ -10,6 +10,5 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '8.0'
   s.source_files = 'ZBFancyTableView/Classes/**/*'
   s.prefix_header_contents = '#import "ZBFancyTableVIewHeader.h"'
-  s.ios.dependency 'BlocksKit'
   s.frameworks = 'UIKit','CoreFoundation'
 end

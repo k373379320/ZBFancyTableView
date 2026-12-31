@@ -60,7 +60,7 @@
     if (self.innerRows.count > fromIdx && self.innerRows.count > toIdx && fromIdx != toIdx) {
         ZBFancyRow *rowData = self.innerRows[fromIdx];
         [self.innerRows removeObjectAtIndex:fromIdx];
-        [self.innerRows insertObject:rowData atIndex:(fromIdx > toIdx ? toIdx : (toIdx - 1))];
+        [self.innerRows insertObject:rowData atIndex:toIdx];
     }
 }
 

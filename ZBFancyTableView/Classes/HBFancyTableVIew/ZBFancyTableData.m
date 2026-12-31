@@ -92,7 +92,7 @@
     if (self.innerSections.count > fromIdx && self.innerSections.count > toIdx && fromIdx != toIdx) {
         ZBFancySection *sectionData = self.innerSections[fromIdx];
         [self.innerSections removeObjectAtIndex:fromIdx];
-        [self.innerSections insertObject:sectionData atIndex:(fromIdx > toIdx ? toIdx : (toIdx - 1))];
+        [self.innerSections insertObject:sectionData atIndex:toIdx];
     }
 }
 

@@ -84,6 +84,14 @@
     };
 }
 
+- (ZBTableViewRowMaker *(^)(void (^)(id)))configureBlock
+{
+    return ^ZBTableViewRowMaker *(void (^block)(id)) {
+        self.row.configureBlock = block;
+        return self;
+    };
+}
+
 - (ZBTableViewRowMaker *(^)(void (^)(id)))selectBlock
 {
     return ^id( void (^selectHandler)(id) ){

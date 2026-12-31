@@ -17,6 +17,27 @@ static NSString * const ZBFancyProtoTypeIdentifierKey = @"identifier";
 static NSString * const ZBFancyProtoTypeClassKey = @"class";
 static NSString * const ZBFancyProtoTypeNibKey = @"nib";
 
+// 仅调用接收单个对象参数且返回类型匹配的方法，避免错误的签名读写调用缓冲区。
+static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const char *returnType)
+{
+    if (!selector || ![target respondsToSelector:selector]) {
+        return nil;
+    }
+    NSMethodSignature *signature = [target methodSignatureForSelector:selector];
+    if (signature.numberOfArguments != 3 ||
+        strcmp([signature getArgumentTypeAtIndex:2], @encode(id)) != 0 ||
+        strcmp(signature.methodReturnType, returnType) != 0) {
+        return nil;
+    }
+
+    NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
+    invocation.target = target;
+    invocation.selector = selector;
+    [invocation setArgument:&model atIndex:2];
+    [invocation invoke];
+    return invocation;
+}
+
 @interface ZBFancyDataSource()
 @property (nonatomic, weak) UITableView *tableView;
 @property (nonatomic, strong) NSMutableDictionary *protoTypes;
@@ -64,17 +85,8 @@ static NSString * const ZBFancyProtoTypeNibKey = @"nib";
 
         UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:row.protoType
                                                                 forIndexPath:indexPath];
-        if (row.configSel) {
-            id model = row.rawModel;
-            
-            NSMethodSignature *ms = [[cell class] instanceMethodSignatureForSelector:row.configSel];
-            NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:ms];
-            invocation.target = cell;
-            invocation.selector = row.configSel;
-            [invocation setArgument:&model atIndex:2];
-            [invocation invoke];
-        }
-        
+        ZBModelInvocation(cell, row.configSel, row.rawModel, @encode(void));
+
         if (row.configureBlock) {
             row.configureBlock(row.rawModel);
         }
@@ -104,26 +116,16 @@ static NSString * const ZBFancyProtoTypeNibKey = @"nib";
     
     if (row.height != CGFLOAT_MIN) {
         return row.height;
-    }  else if(row.heightSel) {
-        Class cls = (_protoTypes[row.protoType] ? _protoTypes[row.protoType][ZBFancyProtoTypeClassKey] : nil);
-        if (cls) {
-            id model = row.rawModel;
-            
-            NSMethodSignature *ms = [cls methodSignatureForSelector:row.heightSel];
-            NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:ms];
-            invocation.target = cls;
-            invocation.selector = row.heightSel;
-            [invocation setArgument:&model atIndex:2];
-            [invocation invoke];
-            
-            CGFloat height;
-            [invocation getReturnValue:&height];
-            
-            return height;
-        }
     }
-    
-    return 0.f;
+
+    Class cls = row.protoType ? self.protoTypes[row.protoType][ZBFancyProtoTypeClassKey] : Nil;
+    NSInvocation *invocation = ZBModelInvocation(cls, row.heightSel, row.rawModel, @encode(CGFloat));
+    if (invocation) {
+        CGFloat height;
+        [invocation getReturnValue:&height];
+        return height;
+    }
+    return tableView.rowHeight;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
@@ -167,6 +169,9 @@ static NSString * const ZBFancyProtoTypeNibKey = @"nib";
     ZBFancySection *sec = [self.fancyTableData sectionAtIdx:section];
     ZBFancyRow *footer = sec.footerView;
     if (footer) {
+        if (footer.constructBlock) {
+            return footer.constructBlock(footer.rawModel);
+        }
         return [tableView dequeueReusableHeaderFooterViewWithIdentifier:footer.protoType];
     } else {
         return nil;

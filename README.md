@@ -34,8 +34,17 @@ pod 'ZBFancyTableView'
 ```
 
 ```ruby
-pod ZBFancyTableView, :git => 'https://github.com/k373379320/ZBFancyTableView', :branch => 'master'
+pod 'ZBFancyTableView', :git => 'https://github.com/k373379320/ZBFancyTableView', :branch => 'master'
 ```
+
+## 使用约定
+
+当前源码通过 CocoaPods 或 SPM 接入均无第三方依赖。
+
+- `zb_appendSection:block:` 自动创建指定分区，直接在 block 中调用 `maker.row(...)`。同名分区已存在时仅追加行。`zb_appendRowsForSection:block:` 只操作已有分区。追加后由调用方刷新表格或执行批量更新。
+- 默认使用实例方法 `- (void)loadData:(id)model` 配置复用的 Cell。方法缺失或签名不匹配时跳过调用，仍执行已设置的 `configureBlock`。
+- 显式行高优先。未指定时使用类方法 `+ (CGFloat)cellHeight:(id)model`，方法缺失或签名不匹配时使用 `tableView.rowHeight`。
+- 移动行或分区时，目标索引表示移动完成后的位置。
 
 ## Author
 

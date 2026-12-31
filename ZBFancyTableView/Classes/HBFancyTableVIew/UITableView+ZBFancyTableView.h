@@ -27,8 +27,11 @@
 
 - (void)zb_replaceSection:(NSString *)tag block:(void(^)(ZBTableViewMaker *maker))block;
 
+/// 自动创建 tag 分区，block 中直接配置行和页眉页脚。已有同名分区时仅追加行。
+/// 数据变更后由调用方刷新表格或执行批量更新。
 - (void)zb_appendSection:(NSString *)tag block:(void(^)(ZBTableViewMaker *maker))block;
 
+/// 仅向已有分区追加行，分区不存在时忽略。
 - (void)zb_appendRowsForSection:(NSString *)tag block:(void(^)(ZBTableViewMaker *maker))block;
 
 @end

@@ -44,3 +44,11 @@
 }
 
 @end
+
+API_AVAILABLE(ios(13.0))
+@interface ZBFancyTableViewSceneDelegate : UIResponder <UIWindowSceneDelegate>
+@property (strong, nonatomic) UIWindow *window;
+@end
+
+@implementation ZBFancyTableViewSceneDelegate
+@end

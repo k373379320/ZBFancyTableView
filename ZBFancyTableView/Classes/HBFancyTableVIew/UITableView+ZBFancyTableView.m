@@ -103,19 +103,18 @@ static char kFancyDataSourceKey;
 
 - (void)zb_appendSection:(NSString *)tag block:(void (^)(ZBTableViewMaker *))block
 {
-    ZBFancySection *section = [self.zb_tableData sectionForKey:tag];
-    if (section) {
-        ZBTableViewMaker *maker = [[ZBTableViewMaker alloc] init];
-        maker.section(tag);
-        if (block) {
-            block(maker);
-        }
-        NSArray *sections = [maker install];
-        if ([sections count] > 0) {
-            ZBFancySection *sectionDataToAppend = sections[0];
-            [section appendRows:sectionDataToAppend.rows];
-        }
+    if ([self.zb_tableData sectionForKey:tag]) {
+        // 兼容已有调用方使用此方法向同名分区追加行。
+        [self zb_appendRowsForSection:tag block:block];
+        return;
     }
+
+    ZBTableViewMaker *maker = [[ZBTableViewMaker alloc] init];
+    maker.section(tag);
+    if (block) {
+        block(maker);
+    }
+    [self.zb_tableData appendSections:[maker install]];
 }
 
 - (void)zb_appendRowsForSection:(NSString *)tag block:(void(^)(ZBTableViewMaker *maker))block {
