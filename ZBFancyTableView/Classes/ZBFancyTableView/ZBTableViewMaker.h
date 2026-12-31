@@ -10,7 +10,7 @@
 #import "ZBFancySection.h"
 #import "ZBFancyRow.h"
 
-extern NSString * const AutumnCellProtoConst;
+FOUNDATION_EXPORT NSString * const AutumnCellProtoConst __attribute__((deprecated("Use a template identifier of your own")));
 
 @interface ZBTableViewSectionMaker : NSObject
 
@@ -34,22 +34,28 @@ extern NSString * const AutumnCellProtoConst;
 
 @property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^constructBlock)(UITableViewCell *(^)(id));
 
-@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^selectBlock)(void(^)(id));
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^onSelect)(void(^)(id));
+
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^selectBlock)(void(^)(id)) __attribute__((deprecated("Use onSelect")));
 
 @property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^configureBlock)(void(^)(id));
 
-@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^extraDictBlock)(NSDictionary *extraDict);
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^extra)(NSDictionary *extraDict);
+
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^extraDictBlock)(NSDictionary *extraDict) __attribute__((deprecated("Use extra")));
 
 @property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^bundle)(NSBundle *bundle);
 
 /**
  example:
  
- ZBFancySection *section = [self.tableView.ZB_tableData sectionAtIdx:indexPath.section];
+ ZBFancySection *section = [self.tableView.zb_tableData sectionAtIdx:indexPath.section];
  [section deleteRowsForIdxs:@[@(indexPath.row)]];
  [self.tableView deleteRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationFade];
  */
-@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^deleteHandle)(void(^)(NSIndexPath *indexPath, id rawModel));
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^onDelete)(void(^)(NSIndexPath *indexPath, id rawModel));
+
+@property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^deleteHandle)(void(^)(NSIndexPath *indexPath, id rawModel)) __attribute__((deprecated("Use onDelete")));
 
 @property (nonatomic, copy, readonly) ZBTableViewRowMaker *(^deleteTitle)(NSString *deleteTitle);
 

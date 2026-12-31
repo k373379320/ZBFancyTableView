@@ -14,12 +14,31 @@
 {
     self = [super init];
     if (self) {
-        _height = CGFLOAT_MIN;
         _heightSel = NSSelectorFromString(@"cellHeight:");
         _configSel = NSSelectorFromString(@"loadData:");
     }
     
     return self;
+}
+
+- (void)setHeight:(CGFloat)height {
+    _height = height;
+    _hasExplicitHeight = YES;
+}
+
+- (void)resetHeight {
+    _height = 0;
+    _hasExplicitHeight = NO;
+}
+
+- (void)setConfigSel:(SEL)configSel {
+    _configSel = configSel;
+    _hasCustomConfigSelector = YES;
+}
+
+- (void)setHeightSel:(SEL)heightSel {
+    _heightSel = heightSel;
+    _hasCustomHeightSelector = YES;
 }
 
 @end

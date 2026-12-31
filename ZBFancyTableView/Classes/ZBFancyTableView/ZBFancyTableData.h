@@ -10,6 +10,8 @@
 
 @interface ZBFancyTableData : NSObject
 
+@property (nonatomic, readonly) NSUInteger sectionCount;
+
 - (NSArray<NSString *> *)allSectionsKeys;
 
 // section
@@ -38,7 +40,9 @@
 // row
 - (ZBFancyRow *)rowAtIndexPath:(NSIndexPath *)indexPath;
 
-- (NSArray<ZBFancyRow *> *)rawsForSectionIdx:(NSUInteger)sectionIdx;
+- (NSArray<ZBFancyRow *> *)rowsForSectionIdx:(NSUInteger)sectionIdx;
+
+- (NSArray<ZBFancyRow *> *)rawsForSectionIdx:(NSUInteger)sectionIdx __attribute__((deprecated("Use rowsForSectionIdx:")));
 
 - (NSString *)protoTypeAtIndexPath:(NSIndexPath *)indexPath;
 

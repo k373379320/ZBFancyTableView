@@ -1,5 +1,8 @@
 @import UIKit;
+@import ZBFancyTableView;
 
-@interface ZBExampleCell : UITableViewCell
-- (void)loadData:(NSString *)title;
+@interface ZBExampleCell : UITableViewCell <ZBFancyCellProtocol>
+@end
+
+@interface ZBCollectionCell : UITableViewCell <ZBFancyCellProtocol>
 @end

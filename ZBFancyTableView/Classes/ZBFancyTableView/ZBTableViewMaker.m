@@ -10,6 +10,8 @@
 #import "ZBFancySection.h"
 #import "ZBFancyRow.h"
 
+NSString * const AutumnCellProtoConst = @"AutumnCellProtoConst";
+
 @implementation ZBTableViewSectionMaker
 
 - (instancetype)init
@@ -92,7 +94,11 @@
     };
 }
 
-- (ZBTableViewRowMaker *(^)(void (^)(id)))selectBlock
+- (ZBTableViewRowMaker *(^)(void (^)(id)))selectBlock {
+    return self.onSelect;
+}
+
+- (ZBTableViewRowMaker *(^)(void (^)(id)))onSelect
 {
     return ^id( void (^selectHandler)(id) ){
         self.row.selectHandler = selectHandler;
@@ -101,6 +107,10 @@
 }
 
 - (ZBTableViewRowMaker *(^)(NSDictionary *))extraDictBlock {
+    return self.extra;
+}
+
+- (ZBTableViewRowMaker *(^)(NSDictionary *))extra {
     return ^ZBTableViewRowMaker *(NSDictionary *extraDict) {
         self.row.extraDict = [extraDict copy];
         return self;
@@ -114,7 +124,11 @@
     };
 }
 
-- (ZBTableViewRowMaker *(^)(void(^)(NSIndexPath *indexPath, id rawModel)))deleteHandle
+- (ZBTableViewRowMaker *(^)(void(^)(NSIndexPath *indexPath, id rawModel)))deleteHandle {
+    return self.onDelete;
+}
+
+- (ZBTableViewRowMaker *(^)(void(^)(NSIndexPath *indexPath, id rawModel)))onDelete
 {
     return ^id((void(^deleteHandle)(NSIndexPath *indexPath, id rawModel))){
         self.row.deleteHandler = deleteHandle;

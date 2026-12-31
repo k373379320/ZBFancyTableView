@@ -18,7 +18,14 @@
 
 @property (nonatomic, copy) NSString *tag;
 
+/// 通过 hasExplicitHeight 区分未配置和显式设置的 0、自动行高等值。
 @property (nonatomic, assign) CGFloat height;
+@property (nonatomic, readonly) BOOL hasExplicitHeight;
+- (void)resetHeight;
+
+/// 显式指定选择器（包括 NULL）时优先遵循调用方的配置。
+@property (nonatomic, readonly) BOOL hasCustomConfigSelector;
+@property (nonatomic, readonly) BOOL hasCustomHeightSelector;
 
 @property (nonatomic, assign) SEL configSel;
 

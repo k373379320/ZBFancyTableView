@@ -73,15 +73,16 @@ static char kFancyDataSourceKey;
     }];
 }
 
-- (void)zb_setup:(void (^)(ZBTableViewMaker *))block
+- (void)zb_prepare:(void (^)(ZBTableViewMaker *))block
 {
     ZBTableViewMaker *maker = [[ZBTableViewMaker alloc] init];
     block(maker);
-    
-    NSArray *sections = [maker install];
-    
-    [self.zb_dataSource updateAll:sections];
-    
+    [self.zb_dataSource updateAll:[maker install]];
+}
+
+- (void)zb_setup:(void (^)(ZBTableViewMaker *))block
+{
+    [self zb_prepare:block];
     [self reloadData];
 }
 

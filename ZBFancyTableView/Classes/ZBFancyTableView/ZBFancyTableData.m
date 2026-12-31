@@ -12,6 +12,10 @@
 
 @implementation ZBFancyTableData
 
+- (NSUInteger)sectionCount {
+    return self.innerSections.count;
+}
+
 - (instancetype)init {
     self = [super init];
     if (self) {
@@ -106,6 +110,10 @@
 }
 
 - (NSArray<ZBFancyRow *> *)rawsForSectionIdx:(NSUInteger)sectionIdx {
+    return [self rowsForSectionIdx:sectionIdx];
+}
+
+- (NSArray<ZBFancyRow *> *)rowsForSectionIdx:(NSUInteger)sectionIdx {
     if (self.innerSections.count > sectionIdx) {
         ZBFancySection *sectionData = self.innerSections[sectionIdx];
         return sectionData.rows;

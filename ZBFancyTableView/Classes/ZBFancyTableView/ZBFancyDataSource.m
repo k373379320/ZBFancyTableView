@@ -11,11 +11,8 @@
 #import "ZBFancyRow.h"
 #import "ZBFancyTableData.h"
 #import "ZBTableViewMaker.h"
-
-
-static NSString * const ZBFancyProtoTypeIdentifierKey = @"identifier";
-static NSString * const ZBFancyProtoTypeClassKey = @"class";
-static NSString * const ZBFancyProtoTypeNibKey = @"nib";
+#import "ZBTableCellFactory.h"
+#import "ZBFancyCellProtocol.h"
 
 // 仅调用接收单个对象参数且返回类型匹配的方法，避免错误的签名读写调用缓冲区。
 static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const char *returnType)
@@ -40,7 +37,7 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
 
 @interface ZBFancyDataSource()
 @property (nonatomic, weak) UITableView *tableView;
-@property (nonatomic, strong) NSMutableDictionary *protoTypes;
+@property (nonatomic, strong) ZBTableCellFactory *cellFactory;
 @property(nonatomic, strong, readwrite) ZBFancyTableData *fancyTableData;
 @end
 
@@ -51,7 +48,7 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
     self = [super init];
     if (self) {
         _tableView = tableView;
-        _protoTypes = [NSMutableDictionary dictionary];
+        _cellFactory = [[ZBTableCellFactory alloc] initWithTableView:tableView];
         _fancyTableData = [[ZBFancyTableData alloc] init];
     }
     return self;
@@ -61,12 +58,12 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView
 {
-    return self.fancyTableData.sections.count;
+    return self.fancyTableData.sectionCount;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    return [self.fancyTableData sectionAtIdx:section].rows.count;
+    return [self.fancyTableData sectionAtIdx:section].rowCount;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -85,7 +82,12 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
 
         UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:row.protoType
                                                                 forIndexPath:indexPath];
-        ZBModelInvocation(cell, row.configSel, row.rawModel, @encode(void));
+        if (!row.hasCustomConfigSelector && [cell conformsToProtocol:@protocol(ZBFancyCellProtocol)] &&
+            [cell respondsToSelector:@selector(zb_configureWithModel:)]) {
+            [(id<ZBFancyCellProtocol>)cell zb_configureWithModel:row.rawModel];
+        } else {
+            ZBModelInvocation(cell, row.configSel, row.rawModel, @encode(void));
+        }
 
         if (row.configureBlock) {
             row.configureBlock(row.rawModel);
@@ -114,11 +116,15 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
     ZBFancySection *section = [self.fancyTableData sectionAtIdx:indexPath.section];
     ZBFancyRow *row = [section rowAtIdx:indexPath.row];
     
-    if (row.height != CGFLOAT_MIN) {
+    if (row.hasExplicitHeight) {
         return row.height;
     }
 
-    Class cls = row.protoType ? self.protoTypes[row.protoType][ZBFancyProtoTypeClassKey] : Nil;
+    Class cls = [self.cellFactory cellClassForIdentifier:row.protoType];
+    if (!row.hasCustomHeightSelector && [cls conformsToProtocol:@protocol(ZBFancyCellProtocol)] &&
+        [cls respondsToSelector:@selector(zb_heightWithModel:)]) {
+        return [(Class<ZBFancyCellProtocol>)cls zb_heightWithModel:row.rawModel];
+    }
     NSInvocation *invocation = ZBModelInvocation(cls, row.heightSel, row.rawModel, @encode(CGFloat));
     if (invocation) {
         CGFloat height;
@@ -146,22 +152,14 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
 {
     ZBFancySection *sec = [self.fancyTableData sectionAtIdx:section];
     ZBFancyRow *header = sec.headerView;
-    if (header) {
-        return header.height;
-    } else {
-        return CGFLOAT_MIN;
-    }
+    return header.hasExplicitHeight ? header.height : CGFLOAT_MIN;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section
 {
     ZBFancySection *sec = [self.fancyTableData sectionAtIdx:section];
     ZBFancyRow *footer = sec.footerView;
-    if (footer) {
-        return footer.height;
-    } else {
-        return CGFLOAT_MIN;
-    }
+    return footer.hasExplicitHeight ? footer.height : CGFLOAT_MIN;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section
@@ -271,36 +269,23 @@ static NSInvocation *ZBModelInvocation(id target, SEL selector, id model, const 
 
 - (void)registerHeaderFooterView:(Class)viewClass identifier:(NSString *)identifier
 {
-    _protoTypes[identifier] = @{ZBFancyProtoTypeClassKey : viewClass};
     [self.tableView registerClass:viewClass forHeaderFooterViewReuseIdentifier:identifier];
 }
 
 - (void)registerCell:(Class)cellClass identifier:(NSString *)identifier
 {
-    NSAssert(identifier && [identifier length] > 0, @"identifer must not be empty");
-    NSAssert(!(self.protoTypes[identifier]), @"%@ was already registerred", identifier);
-    NSAssert(cellClass != nil, @"cellClass must not be nil");
-    
-    _protoTypes[identifier] = @{ZBFancyProtoTypeClassKey : cellClass};
-    [self.tableView registerClass:cellClass forCellReuseIdentifier:identifier];
+    NSAssert(![self.cellFactory cellClassForIdentifier:identifier], @"重复注册 Cell %@", identifier);
+    [self.cellFactory registerCell:cellClass identifier:identifier];
 }
 
 - (void)registerNib:(UINib *)nib cellClass:(Class)cellClass identifier:(NSString *)identifier
 {
-    NSAssert(identifier && [identifier length] > 0, @"identifer must not be empty");
-    NSAssert(!(self.protoTypes[identifier]), @"%@ was already registerred", identifier);
-    NSAssert(cellClass != nil, @"cellClass must not be nil");
-    NSAssert(nib, @"nib must not be nill");
-    
-    _protoTypes[identifier] = @{ZBFancyProtoTypeClassKey : cellClass,
-                                ZBFancyProtoTypeNibKey : nib};
-    [self.tableView registerNib:nib forCellReuseIdentifier:identifier];
+    NSAssert(![self.cellFactory cellClassForIdentifier:identifier], @"重复注册 Cell %@", identifier);
+    [self.cellFactory registerNib:nib cellClass:cellClass identifier:identifier];
 }
 
 - (void)registerNib:(UINib *)nib headerFooterViewClass:(Class)viewClass identifier:(NSString *)identifier
 {
-    _protoTypes[identifier] = @{ZBFancyProtoTypeClassKey : viewClass,
-                                ZBFancyProtoTypeNibKey : nib};
     [self.tableView registerNib:nib forHeaderFooterViewReuseIdentifier:identifier];
 }
 

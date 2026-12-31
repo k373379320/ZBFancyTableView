@@ -23,6 +23,10 @@
 
 - (void)zb_configTableView:(void(^)(ZBTableViewProtoFactory *config))block;
 
+/// 仅替换数据。调用方可继续追加或替换分区，再统一调用 reloadData。
+- (void)zb_prepare:(void(^)(ZBTableViewMaker *maker))block;
+
+/// 兼容原有行为，组装完成后立即刷新一次。
 - (void)zb_setup:(void(^)(ZBTableViewMaker *maker))block;
 
 - (void)zb_replaceSection:(NSString *)tag block:(void(^)(ZBTableViewMaker *maker))block;

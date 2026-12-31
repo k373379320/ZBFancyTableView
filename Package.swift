@@ -10,7 +10,7 @@ let package = Package(
     targets: [
         .target(
             name: "ZBFancyTableView",
-            path: "ZBFancyTableView/Classes/HBFancyTableVIew",
+            path: "ZBFancyTableView/Classes/ZBFancyTableView",
             publicHeadersPath: ".",
             linkerSettings: [.linkedFramework("UIKit")]
         )

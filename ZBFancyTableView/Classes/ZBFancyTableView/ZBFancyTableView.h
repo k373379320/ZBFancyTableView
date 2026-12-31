@@ -9,6 +9,7 @@
 #define ZBFancyTableView_h
 
 #import "UITableView+ZBFancyTableView.h"
+#import "ZBFancyCellProtocol.h"
 #import "ZBFancyDataSource.h"
 #import "ZBFancyRow.h"
 #import "ZBFancySection.h"

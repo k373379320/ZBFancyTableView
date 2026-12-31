@@ -24,6 +24,7 @@
 		6003F5BC195388D20070C39A /* Tests.m in Sources */ = {isa = PBXBuildFile; fileRef = 6003F5BB195388D20070C39A /* Tests.m */; };
 		71719F9F1E33DC2100824A3D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 71719F9D1E33DC2100824A3D /* LaunchScreen.storyboard */; };
 		873B8AEB1B1F5CCA007FD442 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 873B8AEA1B1F5CCA007FD442 /* Main.storyboard */; };
+		D4674420933B170D9AEB3760 /* ZBReadingItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 34EABDD641C4F89747DB46C4 /* ZBReadingItem.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,6 +39,7 @@
 
 /* Begin PBXFileReference section */
 		08A3E3E3E5AFF6686BE643A0 /* ZBExampleCell.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ZBExampleCell.h; sourceTree = "<group>"; };
+		34EABDD641C4F89747DB46C4 /* ZBReadingItem.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ZBReadingItem.m; sourceTree = "<group>"; };
 		6003F58A195388D20070C39A /* ZBFancyTableView_Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZBFancyTableView_Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6003F58D195388D20070C39A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		6003F58F195388D20070C39A /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
@@ -62,6 +64,7 @@
 		A3986D1E1E6ADCCD397961B1 /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
 		BBB4A9D2CA5291B018FC1E6B /* ZBExampleCell.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ZBExampleCell.m; sourceTree = "<group>"; };
 		D07FE8F86800DF8553EBB5FA /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; name = README.md; path = ../README.md; sourceTree = "<group>"; };
+		F137E78AC8148D58DC7EEE22 /* ZBReadingItem.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = ZBReadingItem.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +136,8 @@
 				6003F594195388D20070C39A /* Supporting Files */,
 				08A3E3E3E5AFF6686BE643A0 /* ZBExampleCell.h */,
 				BBB4A9D2CA5291B018FC1E6B /* ZBExampleCell.m */,
+				F137E78AC8148D58DC7EEE22 /* ZBReadingItem.h */,
+				34EABDD641C4F89747DB46C4 /* ZBReadingItem.m */,
 			);
 			name = "Example for ZBFancyTableView";
 			path = ZBFancyTableView;
@@ -286,6 +291,7 @@
 				6003F5A7195388D20070C39A /* ZBFancyTableViewViewController.m in Sources */,
 				6003F59A195388D20070C39A /* main.m in Sources */,
 				3C99DCA171AB2A43873A16E6 /* ZBExampleCell.m in Sources */,
+				D4674420933B170D9AEB3760 /* ZBReadingItem.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

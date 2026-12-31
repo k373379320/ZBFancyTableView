@@ -14,6 +14,10 @@
 
 @implementation ZBFancySection
 
+- (NSUInteger)rowCount {
+    return self.innerRows.count;
+}
+
 - (instancetype)init {
     self = [super init];
     if (self) {

@@ -12,6 +12,8 @@
 
 @interface ZBFancySection : NSObject
 
+@property (nonatomic, readonly) NSUInteger rowCount;
+
 @property (nonatomic, copy) NSString *key;
 
 @property (nonatomic, strong) ZBFancyRow *headerView;
