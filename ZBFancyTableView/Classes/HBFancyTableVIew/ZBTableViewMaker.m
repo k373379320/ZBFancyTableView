@@ -7,7 +7,6 @@
 //
 
 #import "ZBTableViewMaker.h"
-#import "NSArray+BlocksKit.h"
 #import "ZBFancySection.h"
 #import "ZBFancyRow.h"
 
@@ -186,9 +185,7 @@
 
 - (NSArray *)install
 {
-    return [_sections bk_map:^id(ZBTableViewSectionMaker *sectionMaker) {
-        return sectionMaker.section;
-    }];
+    return [_sections valueForKey:NSStringFromSelector(@selector(section))];
 }
 
 @end

@@ -5,7 +5,6 @@
 #import "ZBFancyTableData.h"
 #import "ZBFancyRow.h"
 #import "ZBFancySection.h"
-#import "BlocksKit.h"
 
 @interface ZBFancyTableData ()
 @property(nonatomic, strong) NSMutableArray<__kindof ZBFancySection *> *innerSections;
@@ -22,9 +21,7 @@
 }
 
 - (NSArray<NSString *> *)allSectionsKeys {
-    return [self.innerSections bk_map:^id(ZBFancySection *section) {
-        return section.key;
-    }];
+    return [self.innerSections valueForKey:NSStringFromSelector(@selector(key))];
 }
 
 - (NSArray<ZBFancySection *> *)sections {

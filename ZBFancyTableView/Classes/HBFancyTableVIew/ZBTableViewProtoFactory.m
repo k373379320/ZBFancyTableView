@@ -7,7 +7,6 @@
 //
 
 #import "ZBTableViewProtoFactory.h"
-#import "NSArray+BlocksKit.h"
 
 @interface ZBTableViewCellConfig()
 
@@ -111,9 +110,7 @@
 
 - (NSArray *)install
 {
-    return [self.cellConfigs bk_map:^(ZBTableViewCellConfig *proto) {
-        return proto.configs;
-    }];
+    return [self.cellConfigs valueForKey:NSStringFromSelector(@selector(configs))];
 }
 
 @end
